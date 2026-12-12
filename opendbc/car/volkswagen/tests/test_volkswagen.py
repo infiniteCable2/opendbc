@@ -159,6 +159,25 @@ class TestVolkswagenCruiseButtonManagement(unittest.TestCase):
 
 
 class TestVolkswagenPlatformConfigs(unittest.TestCase):
+  def test_kombi_01_is_mqb_evo_only_on_shared_meb_path(self):
+    packer = CANPacker(DBC[CAR.VOLKSWAGEN_GOLF_MK8][Bus.pt])
+    kombi = packer.make_can_msg("Kombi_01", 0, {"KBI_angez_Geschw": 64})
+    for platform in (CAR.VOLKSWAGEN_ID3_MK1, CAR.VOLKSWAGEN_ID3_MK2, CAR.VOLKSWAGEN_GOLF_MK8, CAR.AUDI_A3_MK4):
+      for present in (False, True):
+        with self.subTest(platform=platform, present=present):
+          fingerprint = {bus: {} for bus in range(4)}
+          if present:
+            fingerprint[0][0x30B] = 8
+          cp = CarInterface.get_params(platform, fingerprint, [], False, False, False)
+          cp_sp = CarInterface.get_params_sp(cp, platform, fingerprint, [], False, False, False)
+          cp_ic = CarInterface.get_params_ic(cp, platform, fingerprint, [], False, False, False)
+          ci = CarInterface(cp, cp_sp, cp_ic)
+          ci.update([])  # Register the signals used by CarState.
+          cs, _, _ = ci.update([(1, [kombi] if present else [])])
+          expected = present and platform in (CAR.VOLKSWAGEN_GOLF_MK8, CAR.AUDI_A3_MK4)
+          self.assertEqual(bool(cp.flags & VolkswagenFlags.KOMBI_PRESENT), expected)
+          self.assertAlmostEqual(cs.vEgoCluster, 64 / 3.6 if expected else cs.vEgo, places=5)
+
   def test_flag_values_are_unique(self):
     values = [flag.value for flag in VolkswagenFlags.__members__.values()]
     self.assertEqual(len(values), len(set(values)))
