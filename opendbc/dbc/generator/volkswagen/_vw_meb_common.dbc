@@ -312,26 +312,6 @@ BO_ 313 VMM_02: 32 XXX
  SG_ FCW_Reaction_3 : 88|5@1+ (1,0) [0|31] "" XXX
  SG_ HMS_Status : 196|4@1+ (1,0) [0|15] "" XXX
 
-BO_ 317 QFK_01: 32 XXX
- SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
- SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_5 : 12|1@0+ (1,0) [0|1] "" XXX
- SG_ HCA_No_Override : 14|1@0+ (1,0) [0|1] "" XXX
- SG_ NEW_SIGNAL_8 : 16|1@0+ (1,0) [0|1] "" XXX
- SG_ LatCon_HCA_Accept : 17|2@1+ (1,0) [0|3] "" XXX
- SG_ NEW_SIGNAL_2 : 19|1@0+ (1,0) [0|1] "" XXX
- SG_ LatCon_HCA_Status : 20|3@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_1 : 23|1@0+ (1,0) [0|1] "" XXX
- SG_ NEW_SIGNAL_10 : 24|1@0+ (1,0) [0|1] "" XXX
- SG_ NEW_SIGNAL_6 : 30|3@0+ (1,0) [0|1] "" XXX
- SG_ NEW_SIGNAL_7 : 34|3@0+ (1,0) [0|1] "" XXX
- SG_ Steering_Angle_VZ : 36|1@0+ (1,0) [0|1] "" XXX
- SG_ Curvature : 40|15@1+ (6.7e-06,0) [0|65535] "" XXX
- SG_ Curvature_VZ : 55|1@0+ (1,0) [0|1] "" XXX
- SG_ NEW_SIGNAL_3 : 56|7@1+ (1,0) [0|63] "" XXX
- SG_ NEW_SIGNAL_4 : 63|1@0+ (1,0) [0|1] "" XXX
- SG_ Steering_Angle : 76|17@1+ (0.00906,0) [0|32767] "" XXX
-
 BO_ 319 PreCrash_02: 8 Gateway
  SG_ PreCrash_02_CRC : 0|8@1+ (1,0) [0|255] "" Vector__XXX
  SG_ PreCrash_02_BZ : 8|4@1+ (1,0) [0|15] "" Vector__XXX
@@ -442,7 +422,11 @@ BO_ 522 EML_06: 64 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
  SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
  SG_ Yaw_Rate_VZ : 33|1@1+ (1,0) [0|1] "" XXX
+ SG_ Tick_88_Raw : 88|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Steering_A_Raw : 100|10@1+ (1,0) [0|1023] "" XXX
+ SG_ Steering_B_Raw : 110|10@1+ (1,0) [0|1023] "" XXX
  SG_ Yaw_Rate : 200|16@1+ (0.007,-229.34) [0|255] "" XXX
+ SG_ Steering_216_Raw : 216|14@1+ (1,0) [0|16383] "" XXX
 
 BO_ 564 MEB_Camera_02: 64 XXX
  SG_ NEW_SIGNAL_1 : 12|6@1+ (1,0) [0|15] "" XXX
@@ -2134,9 +2118,13 @@ CM_ SG_ 313 Long_Control_Inhibit "Goes high after user brakes hard, causes tempo
 CM_ SG_ 313 HMS_Status "Hold manager response to ACC_18.ACC_Anforderung_HMS and auto hold, 2024+ only";
 CM_ SG_ 333 SET_ME_0x2FE "Only set by stock ACC on 2024+; reads 0 on pre-2024 and is not packed by mebcan";
 CM_ SG_ 380196013 AWV_Status "Mirrors AWV_03.AWV_Unavailable, at a higher rate";
-CM_ BO_ 317 "Lenkungssteuergerät";
+CM_ SG_ 159 EPS_HCA_Status "Constant 1 on one Born MK1 and 0 on both ID.4 logs, even outside active HCA. Equipment association unknown.";
+CM_ SG_ 159 EPS_Lenkungstyp "Constant 15 on the sampled Born and ID.4 vehicles. Cannot identify a rack type from these logs.";
 CM_ BO_ 517 "Steuergerät für Motorstart";
 CM_ BO_ 522 "Steuergerät für Fahrzeugbewegung";
+CM_ SG_ 522 Tick_88_Raw "Observed increment 10 modulo 4095 at 50 Hz on pre-2024 Born. Time base unknown.";
+CM_ SG_ 522 Steering_A_Raw "Steering-related pair at bits 100 and 110 near 512. Diverges at large inputs. Physical quantity, sides and units unconfirmed.";
+CM_ SG_ 522 Steering_216_Raw "Observed near 8000 at center. Tracks signed LWI counts locally, diverges at large angles. Width provisional.";
 CM_ BO_ 1622 "Steuergerät für Lenkungsverriegelung";
 CM_ BO_ 316495165 "Steuergerät ICAS1";
 CM_ BO_ 441800001 "Steuergerät für Fahrzeugbewegung";
@@ -2261,7 +2249,6 @@ VAL_ 299 GRA_Tip_Stufe_2 0 "Tip_Stufe_1__keine_Betaetigung" 1 "Tip_Stufe_2";
 VAL_ 299 GRA_TravelAssist 0 "nicht_betaetigt" 1 "betaetigt";
 VAL_ 313 Long_Control_Inhibit 1 "not_inhibited" 2 "inhibited";
 VAL_ 313 HMS_Status 0 "not_holding" 1 "holding" 5 "starting" 6 "releasing" 9 "stopping";
-VAL_ 317 LatCon_HCA_Status 0 "disabled" 1 "initializing" 2 "ready" 3 "fault" 4 "active" 5 "preempted" 6 "fault" 7 "rejected";
 VAL_ 319 PreCrash_Charisma_FahrPr 0 "keine_Funktion" 1 "Programm_1" 2 "Programm_2" 3 "Programm_3" 4 "Programm_4" 5 "Programm_5" 6 "Programm_6" 7 "Programm_7" 8 "Programm_8" 9 "Programm_9" 10 "Programm_10" 11 "Programm_11" 12 "Programm_12" 13 "Programm_13" 14 "Programm_14" 15 "Programm_15";
 VAL_ 319 PreCrash_Charisma_Status 0 "Init" 1 "verfuegbar" 2 "nicht_verfuegbar" 3 "asynchron_durch_Fahrerwunsch";
 VAL_ 319 PreCrash_Schiebedach_schliessen 0 "keine_Schliessung" 1 "Schliessung_angefordert";
@@ -3409,5 +3396,4 @@ VAL_ 316495015 VZE_Gong 0 "Gong_deaktiv" 1 "Gong_aktiv";
 VAL_ 441800114 Temperature_Status_Charge 0 "init" 1 "temp under optimal" 2 "temp optimal" 3 "temp over optimal" 7 "fault";
 VAL_ 258 Motion_State 1 "Forwards" 2 "Reversing" 3 "Stopped";
 VAL_ 258 EPB_Status 0 "offen" 1 "geschlossen_Parken" 2 "teilgespannt_Halten" 3 "im_Lauf_oeffnen" 4 "im_Lauf_schliessen" 5 "tbd" 6 "Init" 7 "unbekannt";
-VAL_ 317 LatCon_HCA_Status 0 "disabled" 1 "initializing" 2 "ready" 3 "fault" 4 "active" 5 "preempted" 6 "fault" 7 "rejected";
 VAL_ 313 Long_Control_Inhibit 1 "not_inhibited" 2 "inhibited";

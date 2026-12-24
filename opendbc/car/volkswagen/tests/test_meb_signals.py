@@ -6,19 +6,67 @@ from opendbc.can import CANDefine, CANPacker, CANParser
 from opendbc.can.dbc import DBC
 from opendbc.car.volkswagen.mebcan import create_aeb_control
 
-# All captures are from a pre-2024 Born. The second DBC checks the shared generator only.
+# Captures are from a pre-2024 Born unless identified as ID.4 below.
 DBCS = ("vw_meb_generated", "vw_meb_2024_generated")
 LANES = ("Left", "Right", "Outer_Left", "Outer_Right")
 
 
-def parse(name, addr, payload):
-  parser = CANParser(name, [(addr, 0)], 2)
-  updated = parser.update([(1_000_000_000, [(addr, bytes.fromhex(payload), 2)])])
+def parse(name, addr, payload, bus=2):
+  parser = CANParser(name, [(addr, 0)], bus)
+  updated = parser.update([(1_000_000_000, [(addr, bytes.fromhex(payload), bus)])])
   assert addr in updated
   return parser.vl[addr]
 
 
 class TestMebSignals(unittest.TestCase):
+  def test_qfk_angle_and_status(self):
+    for name in DBCS:
+      with self.subTest(dbc=name):
+        for payload, angle, sign in (("7c121111018f000000801110", 280, 0), ("081c11111184800000401010", 260, 1)):
+          start = parse(name, 0x13D, payload + "00" * 20, bus=0)
+          self.assertEqual((start["LatCon_HCA_Status"], start["Init_92_Raw"]), (1, 1))
+          self.assertAlmostEqual(start["Steering_Angle"], angle * 0.00906)
+          self.assertEqual(start["Steering_Angle_VZ"], sign)
+        active = parse(name, 0x13D, "4a17442012e7809000b01c00" + "00" * 20, bus=0)
+        self.assertEqual((active["LatCon_HCA_Status"], active["LatCon_HCA_Accept"], active["Init_92_Raw"]), (4, 2, 0))
+        self.assertEqual((active["Status_24_Raw"], active["Status_28_Raw"], active["Status_32_Raw"]), (0, 2, 2))
+        self.assertEqual((active["Steering_Response_Raw"], active["Steering_Response_VZ_Raw"]), (16, 1))
+        self.assertAlmostEqual(active["Steering_Angle"], 459 * 0.00906)
+        self.assertAlmostEqual(active["Curvature"], 231 * 6.7e-6)
+        self.assertEqual(active["Curvature_VZ"], 1)
+
+  def test_qfk_id4_mk1(self):
+    msg = parse(DBCS[0], 0x13D, "4f1e2c0302c21f810030df03" + "00" * 20, bus=0)
+    self.assertEqual((msg["Status_19_Raw"], msg["Status_23_Raw"]), (1, 0))
+    self.assertEqual((msg["Status_24_Raw"], msg["Status_28_Raw"], msg["Status_32_Raw"]), (3, 0, 2))
+    self.assertNotIn("Curvature_Copy_Raw", msg)
+    self.assertNotIn("Steering_Response_2_Raw", msg)
+
+  def test_qfk_id4_mk2(self):
+    # Captures with opposite signs in the two new fields, a response above 127 and status 7.
+    for payload, curvature, sign, response, response_sign, status in (
+      ("841044033234810000402600340102", 308, 1, 2, 0, 3),
+      ("6d1a4403422100840080030021000c", 33, 0, 12, 1, 3),
+      ("aa5244030242082f00300101420884", 2114, 0, 132, 0, 3),
+      ("231e7707376e808100500e006e0000", 110, 1, 0, 0, 7),
+    ):
+      with self.subTest(payload=payload):
+        msg = parse(DBCS[1], 0x13D, payload + "00" * 17, bus=0)
+        self.assertEqual(msg["Status_24_Raw"], status)
+        self.assertAlmostEqual(msg["Curvature"], curvature * 6.7e-6)
+        self.assertEqual(msg["Curvature_VZ"], sign)
+        self.assertEqual((msg["Curvature_Copy_Raw"], msg["Curvature_Copy_VZ_Raw"]), (curvature, sign))
+        self.assertEqual((msg["Steering_Response_2_Raw"], msg["Steering_Response_2_VZ_Raw"]), (response, response_sign))
+
+  def test_eml_steering_raw(self):
+    for name in DBCS:
+      with self.subTest(dbc=name):
+        for payload, expected in (("ba213f0e261a383800e87e51da37d17e501e7d791068d7c8fea08e453cee037081be05", (2641, 893, 836, 15429)),
+                                  ("3ad3c1df251a381400e87e15418c237ef4b6915d10246fc8fe51724c03ee036801cb05", (277, 196, 142, 844))):
+          eml = parse(name, 0x20A, payload + "00" * 29, bus=0)
+          keys = ("Tick_88_Raw", "Steering_A_Raw", "Steering_B_Raw", "Steering_216_Raw")
+          self.assertEqual(tuple(eml[key] for key in keys), expected)
+
   def test_lane_blocks(self):
     for name in DBCS:
       with self.subTest(dbc=name):

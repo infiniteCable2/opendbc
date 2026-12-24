@@ -93,6 +93,9 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
 
         if CC.latActive:
           hca_enabled = True
+          # One Born MK1 log near 120 km/h: QFK minus model added ~32% of desired curvature on average
+          # (|desired curvature| * v^2 >= 0.5 m/s^2, before limits, excluding PID). This is not a fixed gain.
+          # EPS vs QFK angle slope fell with larger inputs on that Born and stayed nearly constant on an ID.4 MK1.
           # no closed loop correction for FORD as long as the current curvature car signal is verified
           steer_correction = CS.out_ic.steeringCurvature - CC.currentCurvature + CC_IC.rollCompensation if not (self.CP.flags & VolkswagenFlags.FORD_CAR) else 0.
           apply_curvature = actuators.curvature + steer_correction
