@@ -151,11 +151,11 @@ BO_ 192 EM1_01: 32 XXX
 BO_ 219 AWV_03: 48 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
  SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
- SG_ Unknown_1 : 12|1@1+ (1,0) [0|1] "" XXX
- SG_ Unknown_2 : 13|3@1+ (1,0) [0|7] "" XXX
+ SG_ AEB_Object_Status : 12|3@1+ (1,0) [0|7] "" XXX
+ SG_ VRU_Detected : 15|1@1+ (1,0) [0|1] "" XXX
  SG_ AWV_Unavailable : 17|1@1+ (1,0) [0|1] "" XXX
  SG_ SET_ME_63 : 18|6@1+ (1,0) [0|63] "" XXX
- SG_ Unknown_3 : 25|2@1+ (1,0) [0|3] "" XXX
+ SG_ AEB_Object_Status_B : 24|3@1+ (1,0) [0|7] "" XXX
  SG_ SET_ME_30 : 27|5@1+ (1,0) [0|31] "" XXX
  SG_ Timer_SET_ME_254 : 32|8@1+ (1,0) [0|255] "" XXX
  SG_ Speed_SET_ME_254 : 40|8@1+ (1,0) [0|255] "" XXX
@@ -381,32 +381,41 @@ BO_ 339 MSG_HYB_30: 8 Gateway
 
 BO_ 387 MEB_Camera_01: 64 XXX
  SG_ NEW_SIGNAL_1 : 191|1@0+ (1,0) [0|1] "" XXX
- SG_ NEW_SIGNAL_2 : 200|9@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_3 : 209|9@1+ (1,0) [0|127] "" XXX
+ SG_ Lane_Left_Range_Raw : 200|9@1+ (1,0) [0|511] "" XXX
+ SG_ Lane_Right_Range_Raw : 209|9@1+ (1,0) [0|511] "" XXX
  SG_ NEW_SIGNAL_9 : 218|6@1+ (1,0) [0|63] "" XXX
  SG_ NEW_SIGNAL_10 : 224|8@1+ (1,0) [0|127] "" XXX
- SG_ NEW_SIGNAL_4 : 232|9@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_5 : 241|9@1+ (1,0) [0|127] "" XXX
+ SG_ Lane_Outer_Left_Range_Raw : 232|9@1+ (1,0) [0|511] "" XXX
+ SG_ Lane_Outer_Right_Range_Raw : 241|9@1+ (1,0) [0|511] "" XXX
  SG_ NEW_SIGNAL_8 : 250|6@1+ (1,0) [0|63] "" XXX
- SG_ Lane_Center_Offset : 256|12@1+ (0.001,-2.5) [0|255] "Unit_Meter" XXX
- SG_ NEW_SIGNAL_6 : 268|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_7 : 280|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_11 : 292|12@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_12 : 304|8@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_13 : 320|8@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_14 : 332|12@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_15 : 344|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_16 : 356|12@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_17 : 368|10@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_18 : 384|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_19 : 396|12@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_20 : 408|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_21 : 420|12@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_22 : 432|5@1+ (1,0) [0|31] "" XXX
- SG_ NEW_SIGNAL_23 : 448|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_24 : 460|12@1+ (1,0) [0|15] "" XXX
- SG_ NEW_SIGNAL_25 : 472|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_26 : 484|12@1+ (1,0) [0|15] "" XXX
+ SG_ Lane_Left_Offset : 256|12@1+ (0.00390625,-8) [-8|7.99609375] "m" XXX
+ SG_ Lane_Left_C1_Raw : 268|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Left_C2_Raw : 280|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Left_C3_Raw : 292|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Left_Attributes_Raw : 304|8@1+ (1,0) [0|255] "" XXX
+ SG_ Lane_Left_Status_Raw : 312|3@1+ (1,0) [0|7] "" XXX
+ SG_ Lane_Left_Type_Raw : 315|5@1+ (1,0) [0|31] "" XXX
+ SG_ Lane_Right_Offset : 320|12@1+ (0.00390625,-8) [-8|7.99609375] "m" XXX
+ SG_ Lane_Right_C1_Raw : 332|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Right_C2_Raw : 344|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Right_C3_Raw : 356|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Right_Attributes_Raw : 368|8@1+ (1,0) [0|255] "" XXX
+ SG_ Lane_Right_Status_Raw : 376|3@1+ (1,0) [0|7] "" XXX
+ SG_ Lane_Right_Type_Raw : 379|5@1+ (1,0) [0|31] "" XXX
+ SG_ Lane_Outer_Left_Offset : 384|12@1+ (0.00390625,-8) [-8|7.99609375] "m" XXX
+ SG_ Lane_Outer_Left_C1_Raw : 396|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Outer_Left_C2_Raw : 408|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Outer_Left_C3_Raw : 420|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Outer_Left_Attributes_Raw : 432|8@1+ (1,0) [0|255] "" XXX
+ SG_ Lane_Outer_Left_Status_Raw : 440|3@1+ (1,0) [0|7] "" XXX
+ SG_ Lane_Outer_Left_Type_Raw : 443|5@1+ (1,0) [0|31] "" XXX
+ SG_ Lane_Outer_Right_Offset : 448|12@1+ (0.00390625,-8) [-8|7.99609375] "m" XXX
+ SG_ Lane_Outer_Right_C1_Raw : 460|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Outer_Right_C2_Raw : 472|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Outer_Right_C3_Raw : 484|12@1+ (1,0) [0|4095] "" XXX
+ SG_ Lane_Outer_Right_Attributes_Raw : 496|8@1+ (1,0) [0|255] "" XXX
+ SG_ Lane_Outer_Right_Status_Raw : 504|3@1+ (1,0) [0|7] "" XXX
+ SG_ Lane_Outer_Right_Type_Raw : 507|5@1+ (1,0) [0|31] "" XXX
 
 BO_ 420 EA_01: 8 Gateway
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" Vector__XXX
@@ -442,8 +451,10 @@ BO_ 564 MEB_Camera_02: 64 XXX
  SG_ NEW_SIGNAL_4 : 30|6@1+ (1,0) [0|3] "" XXX
  SG_ NEW_SIGNAL_7 : 178|13@1+ (1,0) [0|127] "" XXX
  SG_ NEW_SIGNAL_6 : 192|12@1+ (1,0) [0|255] "" XXX
- SG_ NEW_SIGNAL_8 : 286|9@1+ (1,0) [0|3] "" XXX
- SG_ NEW_SIGNAL_5 : 295|9@1+ (1,0) [0|255] "" XXX
+ SG_ Lane_Left_Range_Raw : 286|9@1+ (1,0) [0|511] "" XXX
+ SG_ Lane_Right_Range_Raw : 295|9@1+ (1,0) [0|511] "" XXX
+ SG_ Lane_Outer_Left_Range_Raw : 353|9@1+ (1,0) [0|511] "" XXX
+ SG_ Lane_Outer_Right_Range_Raw : 362|9@1+ (1,0) [0|511] "" XXX
 
 BO_ 588 MEB_Side_Assist_01: 16 XXX
  SG_ Blind_Spot_Passenger : 12|7@1+ (1,0) [0|15] "" XXX
@@ -493,7 +504,7 @@ BO_ 591 Strukturen_01: 64 XXX
  SG_ Right_Lane_02_Long_Distance : 224|12@1+ (0.0625,-3.75) [0|300] "Unit_Meter" XXX
  SG_ Right_Lane_02_Lat_Distance : 236|10@1+ (0.065,-33.28) [-50|50] "Unit_Meter" XXX
  SG_ Right_Lane_02_Rel_Velo : 246|10@1+ (0.25,-128) [-150|150] "Unit_MeterPerSecond" XXX
- SG_ Unknown_04 : 256|8@1+ (1,-128) [0|31] "" XXX
+ SG_ Same_Lane_01_Rel_Accel_Est : 256|8@1+ (0.125,-16) [-15.875|15.875] "m/s^2" XXX
  SG_ Unknown_05 : 264|6@1+ (1,-15) [0|31] "" XXX
  SG_ Unknown_06 : 270|6@1+ (1,0) [0|127] "" XXX
  SG_ Unknown_07 : 277|6@1+ (1,0) [0|7] "" XXX
@@ -2077,6 +2088,15 @@ BO_ 441800001 EML_02: 8 XXX
  SG_ CHK : 8|4@1+ (1,0) [0|15] "" XXX
 
 BO_ 441800082 MEB_Camera_12: 8 XXX
+ SG_ Right_Lane_Rel_Velo_Raw : 1|6@1+ (1,0) [0|63] "" XXX
+ SG_ Left_Lane_Rel_Velo_Raw : 7|6@1+ (1,0) [0|63] "" XXX
+ SG_ Same_Lane_Rel_Velo_Raw : 13|6@1+ (1,0) [0|63] "" XXX
+ SG_ Same_Lane_Long_Distance_Raw : 19|6@1+ (1,0) [0|63] "" XXX
+ SG_ Same_Lane_Extra_Raw : 25|6@1+ (1,0) [0|63] "" XXX
+ SG_ Left_Lane_Long_Distance_Raw : 31|6@1+ (1,0) [0|63] "" XXX
+ SG_ Left_Lane_Extra_Raw : 37|6@1+ (1,0) [0|63] "" XXX
+ SG_ Right_Lane_Long_Distance_Raw : 43|6@1+ (1,0) [0|63] "" XXX
+ SG_ Right_Lane_Extra_Raw : 49|6@1+ (1,0) [0|63] "" XXX
 
 BO_ 441800114 Charging_Optimization: 8 XXX
  SG_ Temperature_Status_Charge : 15|3@1+ (1,0) [0|7] "" XXX
@@ -2095,7 +2115,15 @@ CM_ BO_ 192 "Motorsteuergerät";
 CM_ BO_ 219 "AEB_Object_Status and AEB_Object_Status_B values 4 and 5/6 coincide with AEB potentially activating";
 CM_ SG_ 219 AEB_Target_Decel "Scale is estimated. Lowest request seen was -6.99";
 CM_ SG_ 219 AEB_TTC_Countdown "Can count down to zero before AEB activates, but may not always precede an AEB or mean it will happen";
-CM_ SG_ 219 VRU_Detected "Commonly high when a pedestrian is seen. Also goes high with AWV_Unavailable";
+CM_ SG_ 219 VRU_Detected "Associated with crossing road users. Can also be set with AWV_Unavailable. No per-track classification";
+CM_ BO_ 387 "Pre-2024 Born observations. Signed lateral offsets are positive left. Ignore a block if its range is 0 or 511. Other values do not guarantee validity";
+CM_ SG_ 387 Lane_Left_Offset "Left boundary. With two valid inner boundaries the midpoint is half their sum and width is left minus right";
+CM_ SG_ 387 Lane_Outer_Left_Offset "Outer feature, possibly an adjacent marking or edge. Same caveat for outer right";
+CM_ SG_ 387 Lane_Left_Type_Raw "Provisional split for all four blocks. 1 often solid, 2 often dashed. Preserve all five bits";
+CM_ SG_ 387 Lane_Left_C1_Raw "C1 to C3 in each block appear centered on 2048. Polynomial scales unconfirmed";
+CM_ BO_ 564 "Range-like fields track Camera_01 on pre-2024 Born. Outer values often differ by 7 or 8 counts. Units and validity unconfirmed";
+CM_ SG_ 591 Same_Lane_01_Rel_Accel_Est "Pre-2024 Born estimate. Require valid Distance_Status and nonzero Same_Lane_01_ObjectID. Raw 0 means no object";
+CM_ BO_ 441800082 "Pre-2024 Born, 1 Hz. Reject a distance and velocity pair if either is 63. Approximate m = 4 * distance and m/s = 2 * (velocity - 31). Side associations less reliable, especially left. Extra fields and sensor source unknown";
 CM_ SG_ 219 AWV_Unavailable "High when the AWV function cannot operate, seen with the radar obstructed and with the powertrain ECU off the bus. MEB_AWV_01.AWV_Status carries the same state";
 CM_ SG_ 219 AWV_Init_Status "Power-up state only, reads 2 once running. Does not report whether AEB can operate, use AWV_Unavailable for that";
 CM_ SG_ 219 Unknown_192 "Constant per platform (0 on all gen1 ID.4/Born, 1 on all gen2 ID.4)";
@@ -2275,6 +2303,17 @@ VAL_ 420 EA_Gurtstraffer_Anf 0 "Keine_Anforderung" 1 "Haptik_1" 2 "Haptik_2" 3 "
 VAL_ 420 EA_Anforderung_HMS 0 "keine_Anforderung" 1 "halten" 2 "parken" 3 "halten_Standby" 4 "anfahren" 5 "Loesen_ueber_Rampe" 6 "Parken_mit_P";
 VAL_ 420 EA_Sollbeschleunigung 2046 "Neutralwert" 2047 "Fehler";
 VAL_ 591 Distance_Status 0 "Valid" 3 "Invalid";
+VAL_ 387 Lane_Left_Range_Raw 0 "Absent" 511 "Unavailable";
+VAL_ 387 Lane_Right_Range_Raw 0 "Absent" 511 "Unavailable";
+VAL_ 387 Lane_Outer_Left_Range_Raw 0 "Absent" 511 "Unavailable";
+VAL_ 387 Lane_Outer_Right_Range_Raw 0 "Absent" 511 "Unavailable";
+VAL_ 591 Same_Lane_01_Rel_Accel_Est 0 "No_object";
+VAL_ 441800082 Same_Lane_Rel_Velo_Raw 63 "Unavailable";
+VAL_ 441800082 Same_Lane_Long_Distance_Raw 63 "Unavailable";
+VAL_ 441800082 Left_Lane_Rel_Velo_Raw 63 "Unavailable";
+VAL_ 441800082 Left_Lane_Long_Distance_Raw 63 "Unavailable";
+VAL_ 441800082 Right_Lane_Rel_Velo_Raw 63 "Unavailable";
+VAL_ 441800082 Right_Lane_Long_Distance_Raw 63 "Unavailable";
 VAL_ 706 MO_Anzeige_StSt_Text 0 "keine_Anzeige" 1 "Systemfehler" 2 "Motor_manuell_starten" 3 "Rueckmeldung_durch_Fahrstufe_einlegen" 4 "Zuendungsabschaltwarnung_Timerstart" 5 "Zum_Motorstart_Bremse_treten" 6 "StSt_Aktivierung_nicht_moeglich_auf_Grund_Fahrprogramm";
 VAL_ 706 MO_Anzeige_StSt_Symbol 0 "keine_Anzeige" 1 "StSt_aktiv" 2 "Motorlauf_noetig" 3 "Fahrer_temporaer_abwesend" 4 "Fahrer_vielleicht_anwesend";
 VAL_ 706 MO_ADR_Status 0 "nicht_aktiv" 1 "ADR_angefordert" 2 "ADR_aktiv" 3 "ADR_Fehler";
