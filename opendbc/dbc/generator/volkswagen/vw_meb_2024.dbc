@@ -180,8 +180,6 @@ BO_ 619 TA_01: 8 XXX
  SG_ Speed_Mode_Status : 32|3@1+ (1,0) [0|7] "" XXX
  SG_ Lane_Unsure : 37|2@1+ (1,0) [0|3] "" XXX
 
-BO_ 389241616 MEB_Camera_09: 3 XXX
-
 CM_ BO_ 317 "Lenkungssteuergerät";
 CM_ SG_ 317 Status_16_LSB_Raw "Add twice LatCon_HCA_Accept to obtain the three-bit code. It can differ from LatCon_HCA_Status.";
 CM_ SG_ 317 Curvature "Magnitude with separate sign. Smallest observed codes 0, 3, 6, 10, 13, 18. The relationship to yaw rate divided by speed varies with speed.";

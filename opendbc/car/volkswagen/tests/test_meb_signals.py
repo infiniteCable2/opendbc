@@ -67,6 +67,39 @@ class TestMebSignals(unittest.TestCase):
           keys = ("Tick_88_Raw", "Steering_A_Raw", "Steering_B_Raw", "Steering_216_Raw")
           self.assertEqual(tuple(eml[key] for key in keys), expected)
 
+  def test_camera_09_fragments(self):
+    for name in DBCS:
+      with self.subTest(dbc=name):
+        self.assertEqual(DBC(name).msgs[0x17335B10].size, 8)
+        # Both generations also send short control frames on the same address.
+        ctrl = parse(name, 0x17335B10, "30040a")
+        self.assertEqual((ctrl["Frame_Kind_Raw"], ctrl["Control_Subtype_Raw"], ctrl["Control_Data_0_Raw"]), (1, 4, 10))
+        head = parse(name, 0x17335B10, "8008300378070800")  # ID.4 MK2
+        self.assertEqual((head["Frame_Kind_Raw"], head["Stream_Bit_Raw"], head["Payload_Length"], head["Start_Code_Raw"]), (4, 0, 8, 0x3003))
+        end = parse(name, 0x17335B10, "c000000000")
+        self.assertEqual((end["Frame_Kind_Raw"], end["Stream_Bit_Raw"], end["Fragment_Index"]), (6, 0, 0))
+
+    # Born, stream 1. The text crosses a fragment boundary.
+    head = parse(DBCS[0], 0x17335B10, "90194011ff0f060f")
+    self.assertEqual((head["Stream_Bit_Raw"], head["Payload_Length"], head["Start_Code_Raw"], head["Start_Data_3_Raw"]), (1, 25, 0x4011, 15))
+    data = bytearray(int(head[f"Start_Data_{j}_Raw"]) for j in range(4))
+    for i, frame in enumerate(("d0e10bf4a11a0000", "d1a16d61702e6d61", "d26e696665737400")):
+      part = parse(DBCS[0], 0x17335B10, frame)
+      self.assertEqual((part["Frame_Kind_Raw"], part["Stream_Bit_Raw"], part["Fragment_Index"]), (6, 1, i))
+      data.extend(int(part[f"Fragment_Data_{j}_Raw"]) for j in range(7))
+    self.assertEqual(len(data), head["Payload_Length"])
+    self.assertTrue(data.endswith(b"map.manifest\x00"))
+
+  def test_camera_10_transport(self):
+    for name in DBCS:
+      with self.subTest(dbc=name):
+        head = parse(name, 0x17335B11, "8fa24010011dad07")
+        self.assertEqual((head["Frame_Kind_Raw"], head["Stream_Bit_Raw"], head["Payload_Length"], head["Start_Code_Raw"]), (4, 0, 4002, 0x4010))
+        # Synthetic data for a rollover and a short last fragment.
+        for frame, index in (("cfab000000000000", 15), ("c0ab000000000000", 0), ("cbab", 11)):
+          part = parse(name, 0x17335B11, frame)
+          self.assertEqual((part["Frame_Kind_Raw"], part["Fragment_Index"], part["Fragment_Data_0_Raw"]), (6, index, 0xab))
+
   def test_lane_blocks(self):
     for name in DBCS:
       with self.subTest(dbc=name):

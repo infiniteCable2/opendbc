@@ -2053,7 +2053,48 @@ BO_ 380196034 MEB_Radar_Unknown_01: 8 XXX
 
 BO_ 380196036 MEB_Camera_08: 8 XXX
 
+BO_ 389241616 MEB_Camera_09: 8 XXX
+ SG_ Frame_Kind_Raw M : 5|3@1+ (1,0) [0|7] "" XXX
+ SG_ Stream_Bit_Raw : 4|1@1+ (1,0) [0|1] "" XXX
+ SG_ Control_Subtype_Raw m1 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Control_Data_0_Raw m1 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Control_Data_1_Raw m1 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Control_Data_2_Raw m1 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Control_Data_3_Raw m1 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Control_Data_4_Raw m1 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Control_Data_5_Raw m1 : 56|8@1+ (1,0) [0|255] "" XXX
+ SG_ Payload_Length m4 : 3|12@0+ (1,0) [0|4095] "byte" XXX
+ SG_ Start_Code_Raw m4 : 23|16@0+ (1,0) [0|65535] "" XXX
+ SG_ Start_Data_0_Raw m4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Start_Data_1_Raw m4 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Start_Data_2_Raw m4 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Start_Data_3_Raw m4 : 56|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Index m6 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Fragment_Data_0_Raw m6 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_1_Raw m6 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_2_Raw m6 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_3_Raw m6 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_4_Raw m6 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_5_Raw m6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_6_Raw m6 : 56|8@1+ (1,0) [0|255] "" XXX
+
 BO_ 389241617 MEB_Camera_10: 8 XXX
+ SG_ Frame_Kind_Raw M : 5|3@1+ (1,0) [0|7] "" XXX
+ SG_ Stream_Bit_Raw : 4|1@1+ (1,0) [0|1] "" XXX
+ SG_ Payload_Length m4 : 3|12@0+ (1,0) [0|4095] "byte" XXX
+ SG_ Start_Code_Raw m4 : 23|16@0+ (1,0) [0|65535] "" XXX
+ SG_ Start_Data_0_Raw m4 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Start_Data_1_Raw m4 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Start_Data_2_Raw m4 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Start_Data_3_Raw m4 : 56|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Index m6 : 0|4@1+ (1,0) [0|15] "" XXX
+ SG_ Fragment_Data_0_Raw m6 : 8|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_1_Raw m6 : 16|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_2_Raw m6 : 24|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_3_Raw m6 : 32|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_4_Raw m6 : 40|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_5_Raw m6 : 48|8@1+ (1,0) [0|255] "" XXX
+ SG_ Fragment_Data_6_Raw m6 : 56|8@1+ (1,0) [0|255] "" XXX
 
 BO_ 401604687 MEB_Camera_11: 8 XXX
 
@@ -2107,6 +2148,18 @@ CM_ SG_ 387 Lane_Left_Type_Raw "Provisional split for all four blocks. 1 often s
 CM_ SG_ 387 Lane_Left_C1_Raw "C1 to C3 in each block appear centered on 2048. Polynomial scales unconfirmed";
 CM_ BO_ 564 "Range-like fields track Camera_01 on pre-2024 Born. Outer values often differ by 7 or 8 counts. Units and validity unconfirmed";
 CM_ SG_ 591 Same_Lane_01_Rel_Accel_Est "Pre-2024 Born estimate. Require valid Distance_Status and nonzero Same_Lane_01_ObjectID. Raw 0 means no object";
+CM_ BO_ 389241616 "Variable DLC (2, 3, 5 or 8 observed). Inferred transport. Check Frame_Kind_Raw and actual DLC before using fields. Short frames omit trailing bytes. No confirmed object range.";
+CM_ SG_ 389241616 Stream_Bit_Raw "For start and continuation frames, group by this bit and CAN ID. Interleaved streams observed. Meaning in 0x30 frames unknown.";
+CM_ SG_ 389241616 Control_Subtype_Raw "0x30 frames have either 3 or 8 bytes. Observed subtypes 2, 4, 13, 14 and 15. Function unknown.";
+CM_ SG_ 389241616 Payload_Length "Start frame only. Low nibble of byte 0 followed by byte 1. Count bytes 4 to 7, then bytes 1 to DLC-1 of each continuation.";
+CM_ SG_ 389241616 Start_Code_Raw "0x3003 with 8 payload bytes on Born and ID.4 MK1/MK2. Also 0x4011 with 25 payload bytes on Born.";
+CM_ SG_ 389241616 Start_Data_3_Raw "For 0x4011 on Born, counts from 1 to 15 with the same value on both parts of each pair.";
+CM_ SG_ 389241616 Fragment_Index "Continuation only. Starts at zero, advances modulo 16. Discard incomplete sequences.";
+CM_ SG_ 389241616 Fragment_Data_0_Raw "Born 0x4011, fragment 0 only. High nibble cycles 1 to 15. Low nibble alternates 1 and 2. For 1, fragments 1 and 2 contain map.manifest.";
+CM_ BO_ 389241617 "Inferred transport on pre-2024 Born and ID.4 MK1. Not observed on the sampled ID.4 MK2. Check Frame_Kind_Raw and actual DLC. No confirmed object range.";
+CM_ SG_ 389241617 Payload_Length "Start frame only. Observed 4002 payload bytes across 573 frames. Four bytes in the start, 571 times seven bytes, then one byte in the final DLC 2 frame.";
+CM_ SG_ 389241617 Start_Code_Raw "Observed 0x4010 after the 12-bit length. Payload semantics unknown.";
+CM_ SG_ 389241617 Fragment_Index "Continuation only. Starts at zero and advances modulo 16 within each stream. Check for gaps before reassembly.";
 CM_ BO_ 441800082 "Pre-2024 Born, 1 Hz. Reject a distance and velocity pair if either is 63. Approximate m = 4 * distance and m/s = 2 * (velocity - 31). Side associations less reliable, especially left. Extra fields and sensor source unknown";
 CM_ SG_ 219 AWV_Unavailable "High when the AWV function cannot operate, seen with the radar obstructed and with the powertrain ECU off the bus. MEB_AWV_01.AWV_Status carries the same state";
 CM_ SG_ 219 AWV_Init_Status "Power-up state only, reads 2 once running. Does not report whether AEB can operate, use AWV_Unavailable for that";
@@ -2295,6 +2348,8 @@ VAL_ 387 Lane_Right_Range_Raw 0 "Absent" 511 "Unavailable";
 VAL_ 387 Lane_Outer_Left_Range_Raw 0 "Absent" 511 "Unavailable";
 VAL_ 387 Lane_Outer_Right_Range_Raw 0 "Absent" 511 "Unavailable";
 VAL_ 591 Same_Lane_01_Rel_Accel_Est 0 "No_object";
+VAL_ 389241616 Frame_Kind_Raw 1 "Control_Raw" 4 "Start" 6 "Continuation";
+VAL_ 389241617 Frame_Kind_Raw 4 "Start" 6 "Continuation";
 VAL_ 441800082 Same_Lane_Rel_Velo_Raw 63 "Unavailable";
 VAL_ 441800082 Same_Lane_Long_Distance_Raw 63 "Unavailable";
 VAL_ 441800082 Left_Lane_Rel_Velo_Raw 63 "Unavailable";
