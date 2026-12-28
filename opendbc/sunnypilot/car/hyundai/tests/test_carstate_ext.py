@@ -26,7 +26,8 @@ class TestCcncCarState(unittest.TestCase):
     CP_SP = CarInterface.get_params_sp(CP, CAR.KIA_EV6, fingerprint, [], False, False, False)
     assert CP_SP.flags & HyundaiFlagsSP.CCNC and not CP.flags & HyundaiFlags.CANFD_LKA_STEER_MSG
     assert bool(CP.flags & HyundaiFlags.CANFD_ALT_BUTTONS) == alt_buttons
-    return CarInterface(CP, CP_SP)
+    CP_IC = CarInterface.get_params_ic(CP, CAR.KIA_EV6, fingerprint, [], False, False, False)
+    return CarInterface(CP, CP_SP, CP_IC)
 
   def test_lfa_steering_no_cruise_buttons_on_alt_buttons(self):
     # an unsent message in the parser keeps canValid false
