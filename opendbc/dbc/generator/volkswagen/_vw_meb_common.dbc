@@ -147,6 +147,8 @@ BO_ 184 EM1_HYB_13: 8 Gateway
 
 BO_ 192 EM1_01: 32 XXX
  SG_ Schubbetrieb : 79|1@0+ (1,0) [0|1] "" XXX
+ SG_ Wheel_Speed_Left_Raw : 140|13@1+ (1,0) [0|8191] "" XXX
+ SG_ Wheel_Speed_Right_Raw : 153|13@1+ (1,0) [0|8191] "" XXX
 
 BO_ 219 AWV_03: 48 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
@@ -421,10 +423,15 @@ BO_ 518 Parken_01: 24 XXX
 BO_ 522 EML_06: 64 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
  SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
- SG_ Yaw_Rate_VZ : 33|1@1+ (1,0) [0|1] "" XXX
+ SG_ Longitudinal_Accel_Raw : 12|11@1+ (1,0) [0|2047] "" XXX
+ SG_ Lateral_Accel_Raw : 23|11@1+ (1,0) [0|2047] "" XXX
+ SG_ Odometry_Speed_Raw : 40|12@1+ (1,0) [0|4095] "" XXX
  SG_ Tick_88_Raw : 88|12@1+ (1,0) [0|4095] "" XXX
  SG_ Steering_A_Raw : 100|10@1+ (1,0) [0|1023] "" XXX
  SG_ Steering_B_Raw : 110|10@1+ (1,0) [0|1023] "" XXX
+ SG_ Odometry_X_Raw : 130|14@1+ (1,0) [0|15999] "" XXX
+ SG_ Odometry_Y_Raw : 144|14@1+ (1,0) [0|15999] "" XXX
+ SG_ Odometry_Heading_Raw : 170|14@1+ (1,0) [0|16383] "" XXX
  SG_ Yaw_Rate : 200|16@1+ (0.007,-229.34) [0|255] "" XXX
  SG_ Steering_216_Raw : 216|14@1+ (1,0) [0|16383] "" XXX
 
@@ -2137,6 +2144,8 @@ BO_ 452984919 MEB_Unknown_01: 8 XXX
  SG_ NEW_SIGNAL_6 : 25|2@1+ (1,0) [0|3] "" XXX
 CM_ BO_ 184 "Motorsteuergerät";
 CM_ BO_ 192 "Motorsteuergerät";
+CM_ SG_ 192 Wheel_Speed_Left_Raw "Tracks ESC_51 HL_Radgeschw. Left minus right follows the rear wheel speed difference. Scale varies by vehicle. Axle source and upper bit provisional.";
+CM_ SG_ 192 Wheel_Speed_Right_Raw "Tracks ESC_51 HR_Radgeschw. Same scale as left on each vehicle. Axle source and upper bit provisional.";
 CM_ BO_ 219 "AEB_Object_Status and AEB_Object_Status_B values 4 and 5/6 coincide with AEB potentially activating";
 CM_ SG_ 219 AEB_Target_Decel "Scale is estimated. Lowest request seen was -6.99";
 CM_ SG_ 219 AEB_TTC_Countdown "Can count down to zero before AEB activates, but may not always precede an AEB or mean it will happen";
@@ -2175,8 +2184,14 @@ CM_ SG_ 159 EPS_HCA_Status "Constant 1 on one Born MK1 and 0 on both ID.4 logs, 
 CM_ SG_ 159 EPS_Lenkungstyp "Constant 15 on the sampled Born and ID.4 vehicles. Cannot identify a rack type from these logs.";
 CM_ BO_ 517 "Steuergerät für Motorstart";
 CM_ BO_ 522 "Steuergerät für Fahrzeugbewegung";
-CM_ SG_ 522 Tick_88_Raw "Observed increment 10 modulo 4095 at 50 Hz on pre-2024 Born. Time base unknown.";
+CM_ SG_ 522 Longitudinal_Accel_Raw "Tracks ESC_50 longitudinal acceleration and changes in wheel speed. Observed near 1023 around zero acceleration. Scale and bias not confirmed.";
+CM_ SG_ 522 Lateral_Accel_Raw "Bit 33 is the MSB, not a separate yaw sign. Observed codes follow 1023 + floor(4.905 * n), where n typically matches ESC_50 byte 2 minus 127 one 50 Hz cycle earlier. Units unconfirmed.";
+CM_ SG_ 522 Odometry_Speed_Raw "Estimated signed longitudinal speed (raw - 2048) / 16 m/s from local displacement. Values below 2048 observed during negative travel on Born.";
+CM_ SG_ 522 Tick_88_Raw "Typically increments by 10 modulo 4095 at 50 Hz. Also observed steps of 5 and 15 on ID.4 MK2.";
 CM_ SG_ 522 Steering_A_Raw "Steering-related pair at bits 100 and 110 near 512. Diverges at large inputs. Physical quantity, sides and units unconfirmed.";
+CM_ SG_ 522 Odometry_X_Raw "Local X displacement accumulator, approximately 1 mm/count. Unwrap differences modulo 16000, not 16384.";
+CM_ SG_ 522 Odometry_Y_Raw "Local Y displacement accumulator, approximately 1 mm/count. Unwrap differences modulo 16000, not 16384.";
+CM_ SG_ 522 Odometry_Heading_Raw "Local forward direction from +X towards +Y: (raw - 8192) * 360 / 16384 degrees. Changes track yaw rate. No geographic reference established.";
 CM_ SG_ 522 Steering_216_Raw "Observed near 8000 at center. Tracks signed LWI counts locally, diverges at large angles. Width provisional.";
 CM_ BO_ 1622 "Steuergerät für Lenkungsverriegelung";
 CM_ BO_ 316495165 "Steuergerät ICAS1";

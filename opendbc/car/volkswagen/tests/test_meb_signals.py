@@ -1,4 +1,5 @@
 import hashlib
+import math
 import unittest
 from types import SimpleNamespace
 
@@ -58,6 +59,25 @@ class TestMebSignals(unittest.TestCase):
         self.assertEqual((msg["Curvature_Copy_Raw"], msg["Curvature_Copy_VZ_Raw"]), (curvature, sign))
         self.assertEqual((msg["Steering_Response_2_Raw"], msg["Steering_Response_2_VZ_Raw"]), (response, response_sign))
 
+  def test_em1_wheel_speed_pair(self):
+    # EM1_01 on bus 1 and time-matched ESC_51 on bus 0. No common conversion to km/h assumed.
+    for dbc, frame, esc, expected in (
+      (DBCS[0], "261097f880c3addbd58435b52f35b52ffcdf19aa434df7050000000000000000",  # ID.4 MK1
+       "870900007e004006e408420ab108870912001000000000000200000000000000000000f40140ffeb7f43c93b82af421f", (413, 469)),
+      (DBCS[1], "d31fa8a97fc7abbe358a2ff61c2ff61cfc5f229cc38b9f630700000000000000",  # ID.4 MK2
+       "020900007e004006f20b030a390c710a5e001000000000fefe0000000000000000e0fff40140ffeb7f73494822984024" + "00" * 16, (549, 462)),
+      (DBCS[0], "0a1917188003b0f4258135b52f35b52ffcbf2740444df7050000000000000000",
+       "240d00007e004006b70ced0ab80c4f0b00100000000000000100000000000000000000f40140ffeb7fc5095d82af421f", (635, 544)),
+      (DBCS[0], "8712e8a87f9fac0d468635b52f35b52ffcff1324434df7050000000000000000",
+       "a90b00007e00400690064a081507c80821000000000000002a00000000000000000000f40140ffeb7f33493182af421f", (319, 402)),
+    ):
+      with self.subTest(dbc=dbc, frame=frame):
+        motor = parse(dbc, 0xC0, frame, bus=1)
+        wheels = parse(dbc, 0xFC, esc, bus=0)
+        left, right = motor["Wheel_Speed_Left_Raw"], motor["Wheel_Speed_Right_Raw"]
+        self.assertEqual((left, right), expected)
+        self.assertGreater((left - right) * (wheels["HL_Radgeschw"] - wheels["HR_Radgeschw"]), 0)
+
   def test_eml_steering_raw(self):
     for name in DBCS:
       with self.subTest(dbc=name):
@@ -66,6 +86,47 @@ class TestMebSignals(unittest.TestCase):
           eml = parse(name, 0x20A, payload + "00" * 29, bus=0)
           keys = ("Tick_88_Raw", "Steering_A_Raw", "Steering_B_Raw", "Steering_216_Raw")
           self.assertEqual(tuple(eml[key] for key in keys), expected)
+
+  def test_eml_acceleration_raw(self):
+    # Matched ESC_50 lateral counts, one 50 Hz sample before EML_06.
+    # Bit 33 can be high with negative yaw or low with positive yaw.
+    for dbc, payload, longitudinal, lateral, esc_count, yaw in (
+      (DBCS[0], "a52e3e092626081800e8fee9a8df7e7efc1bc92000e081c8feb17fdc1eee061882c205", 994, 1042, 131, 32689),
+      (DBCS[0], "123ec4fa2515081400e8fe69c161877ea08b4b1f00f880c8fe0e813021ee062801c005", 1091, 1013, 125, 33038),
+      (DBCS[0], "14e9bd06260e097400e8fe880660807e44ac5e2e00b061c8feca7f461fee06e00bc005", 990, 1037, 130, 32714),  # ID.4 MK1
+      (DBCS[1], "c5ccc1f52516097400e87eefe0df7f7e7c40a2130020e0c8fe29802a1fee03300cc005", 1052, 1003, 123, 32809),  # ID.4 MK2
+    ):
+      with self.subTest(dbc=dbc, payload=payload):
+        msg = parse(dbc, 0x20A, payload + "00" * 29, bus=0)
+        self.assertEqual(msg["Longitudinal_Accel_Raw"], longitudinal)
+        self.assertEqual(msg["Lateral_Accel_Raw"], lateral)
+        self.assertEqual(lateral, 1023 + (esc_count - 127) * 4905 // 1000)
+        self.assertNotIn("Yaw_Rate_VZ", msg)
+        self.assertAlmostEqual(msg["Yaw_Rate"], yaw * .007 - 229.34)
+
+  def test_eml_odometry(self):
+    # Consecutive 20 ms frames: X wrap (ID.4 MK1), Y wrap (ID.4 MK2), heading wrap and negative travel (Born).
+    keys = ("Odometry_Speed_Raw", "Odometry_X_Raw", "Odometry_Y_Raw", "Odometry_Heading_Raw")
+    for dbc, before, after, expected, step in (
+      (DBCS[0], "ea7dbff52572085800e8fe131da0807e70002e3200a82dc8fe6380581fee060005be05",
+       "d96ebff52572085800e8fe1d1da0807e68f9a93100a82dc8fe6680561fee060005be05", (2162, 28, 12846, 2922), (-66, -133, 0)),
+      (DBCS[1], "8983c4ff2562197400e8fe5ad89f7f7e58a4bf0000f03ec8fe8f7f111fee03908fc205",
+       "a084c3ff2562197400e8fe64d89f7f7e2ca4823d00f03ec8fe927f101fee03908fc205", (2402, 10518, 191, 4028), (-11, -445, 0)),
+      (DBCS[0], "6f4d438126a8481800e8fed30ae5937e08a8491000ecffc8fee090cb24ee03e007ba05",
+       "c76e438126a9481800e8fedd0aa5937ebca44910006400c8fecd90c124ee03e007ba05", (2216, 10754, 4169, 16379), (-211, 0, 30)),
+      (DBCS[0], "540640fd25f9071c00e87e1eecd9667e785d121f00608310fe40814818ee0d6800c305",
+       "ca0740fd25f8071c00e87e280c5a677e605d111f00688319fe3d816b18ee0d6800c305", (2041, 5982, 7954, 8408), (-6, -1, 2)),
+    ):
+      with self.subTest(dbc=dbc, before=before):
+        a, b = (parse(dbc, 0x20A, frame + "00" * 29, bus=0) for frame in (before, after))
+        self.assertEqual(tuple(a[k] for k in keys), expected)
+        self.assertEqual((b["Tick_88_Raw"] - a["Tick_88_Raw"]) % 4095, 10)
+        dx, dy, dh = ((b[k] - a[k] + n // 2) % n - n // 2 for k, n in zip(keys[1:], (16000, 16000, 16384), strict=True))
+        self.assertEqual((dx, dy, dh), step)
+        heading = (a["Odometry_Heading_Raw"] + dh / 2 - 8192) * math.tau / 16384
+        travel = dx * math.cos(heading) + dy * math.sin(heading)
+        self.assertAlmostEqual(travel, (a["Odometry_Speed_Raw"] - 2048) * 1.25, delta=7)
+        self.assertAlmostEqual(dy * math.cos(heading) - dx * math.sin(heading), 0, delta=2)
 
   def test_camera_09_fragments(self):
     for name in DBCS:
@@ -104,9 +165,9 @@ class TestMebSignals(unittest.TestCase):
     for name in DBCS:
       with self.subTest(dbc=name):
         # Night, +619.011 s. C0 in the left block is a boundary, not the midpoint.
-        lane = parse(name, 0x183, "000000b0f300001a0580000880ff00000380000880ff000028af7ae1008d38e9"
+        lane = parse(name, 0x183, "000000b0f300001a0580000880ff00000380000880ff000028af7ae1008d38e9" +
                                  "70f97e041882961123d680e5577f6d13dd4c7990887992099c8280d777847209")
-        other = parse(name, 0x234, "00e0fb3e4d2693010080008000800000000000000000a00fc4e900904c2603c8"
+        other = parse(name, 0x234, "00e0fb3e4d2693010080008000800000000000000000a00fc4e900904c2603c8" +
                                   "8853e8c3ab5e64490028a3610a5152c680ff0700000000000000000000000000")
         self.assertNotIn("Lane_Center_Offset", lane)
         self.assertEqual([lane[f"Lane_{side}_Offset"] for side in LANES], [1.4375, -1.86328125, 4.86328125, -5.390625])
@@ -116,7 +177,7 @@ class TestMebSignals(unittest.TestCase):
         self.assertEqual([lane[f"Lane_{side}_Status_Raw"] for side in LANES], [1, 3, 1, 1])
         self.assertEqual([lane[f"Lane_Left_C{i}_Raw"] for i in (1, 2, 3)], [2031, 2052, 2081])
         # A construction zone on the second drive. Masking to three bits would turn 10 into 2.
-        special = parse(name, 0x183, "00000070ee00004b0680000880ff00800280000880ff0000006cd800289478a0"
+        special = parse(name, 0x183, "00000070ee00004b0680000880ff00800280000880ff0000006cd800289478a0" +
                                     "c3897ff55780945390867ff557806e53b81a7f0b187a8d373b568431c77d802f")
         self.assertEqual([special[f"Lane_{side}_Type_Raw"] for side in LANES], [10, 10, 6, 5])
 
@@ -157,11 +218,11 @@ class TestMebSignals(unittest.TestCase):
     key = "Same_Lane_01_Rel_Accel_Est"
     for name in DBCS:
       with self.subTest(dbc=name):
-        sample = parse(name, 0x24F, "000013006000e01843521e8700000000000000005b63db860000000000000000"
+        sample = parse(name, 0x24F, "000013006000e01843521e8700000000000000005b63db860000000000000000" +
                                    "90d3023100000000000000000000000000000000000000000000000000000000")
         self.assertEqual(sample["Same_Lane_01_ObjectID"], 19)
         self.assertEqual(sample[key], 2.0)
-        self.assertEqual(parse(name, 0x24F, "00000bb00580662d9fd19f7f000000002d825c80fda29f7e000000007a251c7e"
+        self.assertEqual(parse(name, 0x24F, "00000bb00580662d9fd19f7f000000002d825c80fda29f7e000000007a251c7e" +
                                            "7f0e211000000000000000000000000000000000000000000000000000000000")[key], -0.125)
         self.assertEqual(CANDefine(name).dv[0x24F][key][0], "NO_OBJECT")
         self.assertEqual(parse(name, 0x24F, "00" * 64)["Same_Lane_01_ObjectID"], 0)
