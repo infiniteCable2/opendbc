@@ -146,9 +146,17 @@ BO_ 184 EM1_HYB_13: 8 Gateway
  SG_ EM1_HV_betriebsbereit : 58|1@1+ (1,0) [0|1] "" Sub_Gateway
 
 BO_ 192 EM1_01: 32 XXX
+ SG_ MEB_Last_01_Raw : 16|12@1+ (1,0) [0|4095] "" XXX
+ SG_ MEB_Drehzahl_01_Raw : 40|15@1+ (1,0) [0|32767] "" XXX
+ SG_ MEB_HV_Pegel_01_Raw : 55|12@1+ (1,0) [0|4095] "" XXX
  SG_ Schubbetrieb : 79|1@0+ (1,0) [0|1] "" XXX
  SG_ Wheel_Speed_Left_Raw : 140|13@1+ (1,0) [0|8191] "" XXX
  SG_ Wheel_Speed_Right_Raw : 153|13@1+ (1,0) [0|8191] "" XXX
+
+BO_ 207 MEB_Energie_01: 8 XXX
+ SG_ MEB_Last_02_Raw : 24|15@1+ (1,0) [0|32767] "" XXX
+ SG_ MEB_HV_Pegel_02_Raw : 40|12@1+ (1,0) [0|4095] "" XXX
+ SG_ MEB_HV_Pegel_03_Raw : 52|12@1+ (1,0) [0|4095] "" XXX
 
 BO_ 219 AWV_03: 48 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
@@ -338,6 +346,9 @@ BO_ 319 PreCrash_02: 8 Gateway
  SG_ SC_PreCrash_Warnung : 56|4@1+ (1,0) [0|15] "" NightVision
  SG_ SC_PreCrash_Texte : 60|4@1+ (1,0) [0|15] "" Vector__XXX
 
+BO_ 330 MEB_Energie_02: 32 XXX
+ SG_ MEB_Last_03_Raw : 180|12@1+ (1,0) [0|4095] "" XXX
+
 BO_ 332 Motor_54: 32 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
  SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
@@ -434,6 +445,7 @@ BO_ 522 EML_06: 64 XXX
  SG_ Odometry_Heading_Raw : 170|14@1+ (1,0) [0|16383] "" XXX
  SG_ Yaw_Rate : 200|16@1+ (0.007,-229.34) [0|255] "" XXX
  SG_ Steering_216_Raw : 216|14@1+ (1,0) [0|16383] "" XXX
+ SG_ MEB_Geschw_01_Raw : 252|9@1+ (1,0) [0|511] "" XXX
 
 BO_ 564 MEB_Spur_02: 64 XXX
  SG_ NEW_SIGNAL_1 : 12|6@1+ (1,0) [0|15] "" XXX
@@ -512,6 +524,9 @@ BO_ 605 KLR_01: 8 Gateway
  SG_ KLR_Touchintensitaet_2 : 24|8@1+ (1,0) [0|250] "Unit_None" Vector__XXX
  SG_ KLR_Touchintensitaet_3 : 32|8@1+ (1,0) [0|250] "Unit_None" Vector__XXX
  SG_ KLR_Touchauswertung : 40|4@1+ (1,0) [0|15] "" ZR_High
+
+BO_ 608 MEB_Geschw_01: 8 XXX
+ SG_ MEB_Geschw_02_Raw : 54|9@1+ (1,0) [0|511] "" XXX
 
 BO_ 695 RCTA_01: 8 XXX
  SG_ RCTA_01_CRC : 0|8@1+ (1,0) [0|255] "" XXX
@@ -2144,8 +2159,15 @@ BO_ 452984919 MEB_Unknown_01: 8 XXX
  SG_ NEW_SIGNAL_6 : 25|2@1+ (1,0) [0|3] "" XXX
 CM_ BO_ 184 "Motorsteuergerät";
 CM_ BO_ 192 "Motorsteuergerät";
+CM_ SG_ 192 MEB_Last_01_Raw "Tracks MEB_HVEM_01 Engine_Power around code 2046. Physical quantity and units unverified.";
+CM_ SG_ 192 MEB_Drehzahl_01_Raw "Drive speed proxy near 10000 at rest. Counts per km/h vary by vehicle. RPM not verified.";
+CM_ SG_ 192 MEB_HV_Pegel_01_Raw "Approximately twice MEB_HV_Pegel_03_Raw. Voltage interpretation and upper width provisional.";
 CM_ SG_ 192 Wheel_Speed_Left_Raw "Tracks ESC_51 HL_Radgeschw. Left minus right follows the rear wheel speed difference. Scale varies by vehicle. Axle source and upper bit provisional.";
 CM_ SG_ 192 Wheel_Speed_Right_Raw "Tracks ESC_51 HR_Radgeschw. Same scale as left on each vehicle. Axle source and upper bit provisional.";
+CM_ SG_ 207 MEB_Last_02_Raw "Decreases with the product of centered drive speed and load codes. Not calibrated as power or current.";
+CM_ SG_ 207 MEB_HV_Pegel_02_Raw "Twice this code minus 4000 closely follows MEB_HV_Pegel_03_Raw. Width and units provisional.";
+CM_ SG_ 207 MEB_HV_Pegel_03_Raw "Tracks the level at EM1_01 bit 55. Voltage interpretation and upper width provisional.";
+CM_ SG_ 330 MEB_Last_03_Raw "Increases under drive load and falls under regeneration. Inverse trend to MEB_Last_02_Raw. Code 4093 observed.";
 CM_ BO_ 219 "AEB_Object_Status and AEB_Object_Status_B values 4 and 5/6 coincide with AEB potentially activating";
 CM_ SG_ 219 AEB_Target_Decel "Scale is estimated. Lowest request seen was -6.99";
 CM_ SG_ 219 AEB_TTC_Countdown "Can count down to zero before AEB activates, but may not always precede an AEB or mean it will happen";
@@ -2193,6 +2215,8 @@ CM_ SG_ 522 Odometry_X_Raw "Local X displacement accumulator, approximately 1 mm
 CM_ SG_ 522 Odometry_Y_Raw "Local Y displacement accumulator, approximately 1 mm/count. Unwrap differences modulo 16000, not 16384.";
 CM_ SG_ 522 Odometry_Heading_Raw "Local forward direction from +X towards +Y: (raw - 8192) * 360 / 16384 degrees. Changes track yaw rate. No geographic reference established.";
 CM_ SG_ 522 Steering_216_Raw "Observed near 8000 at center. Tracks signed LWI counts locally, diverges at large angles. Width provisional.";
+CM_ SG_ 522 MEB_Geschw_01_Raw "Speed proxy matching MEB_Geschw_02_Raw within about one count. Only the nine observed bits are decoded.";
+CM_ SG_ 608 MEB_Geschw_02_Raw "Tracks EML_06 at bit 252. Only the nine observed bits are decoded. Offset vs ESP_21 varies by vehicle.";
 CM_ BO_ 1622 "Steuergerät für Lenkungsverriegelung";
 CM_ BO_ 316495165 "Steuergerät ICAS1";
 CM_ BO_ 441800001 "Steuergerät für Fahrzeugbewegung";

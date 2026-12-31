@@ -78,6 +78,58 @@ class TestMebSignals(unittest.TestCase):
         self.assertEqual((left, right), expected)
         self.assertGreater((left - right) * (wheels["HL_Radgeschw"] - wheels["HR_Radgeschw"]), 0)
 
+  def test_meb_drive_load(self):
+    # ID.4 MK1, ID.4 MK2, Born. The fourth field only varies on the MK2.
+    cases = (
+      (DBCS[0], "89029aade5a61c95eb7f3d05009addfffd0f007d00fa5fffeb1f040000000000", (3674, 3667, 3668)),
+      (DBCS[1], "100dfddf2a0329ac6c8e9da51ffddfffc8d1063264fa9ffee71f140000000000" + "00" * 16, (4781, 5249, 4784, 4557)),
+      (DBCS[0], "be05fd6f3f15a802ed7fa10400fddffffd0f007d00fa5fffeb1f040000000000", (5110, 5130, 5130)),
+    )
+    for name, payload, expected in cases:
+      with self.subTest(dbc=name, payload=payload):
+        self.assertEqual(DBC(name).msgs[0xF6].size, len(bytes.fromhex(payload)))
+        msg = parse(name, 0xF6, payload, bus=1)
+        self.assertEqual(tuple(msg[f"MEB_Antrieb_{i:02d}_Raw"] for i in range(1, len(expected) + 1)), expected)
+        self.assertEqual("MEB_Antrieb_04_Raw" in msg, name == DBCS[1])
+
+  def test_meb_energy_fields(self):
+    # EM1_01, MEB_Energie_01 and MEB_Energie_02 in the same sampling interval.
+    cases = (
+      (DBCS[0], "d01d3917803bb0f4b57835b52f35b52ffccf25be444df7050000000000000000", "262a09d941ca2a5f",
+       "00000000f00300000000fe000000000000fb009c00feef350000000000000000", (1849, 12347, 3049, 16857, 2762, 1522, 862)),  # ID.4 MK1
+      (DBCS[1], "3b1609da7f79b293d59dbcb5300e5630fcef4c98c98bdd630700000000000000", "c92009772f9a5a59",
+       "44080000f00300000000fe000000000000c6009400feaf900000000000000000", (2569, 12921, 2855, 12151, 2714, 1429, 2314)),  # ID.4 MK2
+      (DBCS[0], "6c10dad97f4fbec4b5b4105536102535fc5f5fec0b44cb060000000000000000", "2a2d09a82fb38a5c",
+       "00000000f00300000000fe000000000000fb00b400fe1faa0000000000000000", (2522, 15951, 2953, 12200, 2739, 1480, 2721)),
+    )
+    for name, motor, energy, load, expected in cases:
+      with self.subTest(dbc=name, motor=motor):
+        a = parse(name, 0xC0, motor, bus=1)
+        b = parse(name, 0xCF, energy, bus=1)
+        c = parse(name, 0x14A, load, bus=1)
+        self.assertEqual((a["MEB_Last_01_Raw"], a["MEB_Drehzahl_01_Raw"], a["MEB_HV_Pegel_01_Raw"],
+                          b["MEB_Last_02_Raw"], b["MEB_HV_Pegel_02_Raw"], b["MEB_HV_Pegel_03_Raw"], c["MEB_Last_03_Raw"]), expected)
+
+  def test_meb_speed_proxies(self):
+    for name, eml, speed, expected in (
+      (DBCS[0], "ca43baff2570087400e8fec817a0807e4c195756101846c8fefc7f571fee06f004be05", "000000000000c013", 79),  # ID.4 MK1
+      (DBCS[1], "815bcb0126e0087400e8fe0fc35f7f7e5ca23a09005041c8fe6a7f081fee06d089be05", "0000000000004027", 157),  # ID.4 MK2
+      (DBCS[0], "392cccfa25fc281c00e8fe89dedf7f7ea8438e2c002015c8fea17f1b1fee06900bc205", "000000000000402e", 185),
+    ):
+      with self.subTest(dbc=name, speed=speed):
+        self.assertEqual(parse(name, 0x20A, eml + "00" * 29, bus=0)["MEB_Geschw_01_Raw"], expected)
+        self.assertEqual(parse(name, 0x260, speed, bus=1)["MEB_Geschw_02_Raw"], expected)
+
+  def test_esc_speed_variants(self):
+    born = "d20900007e004006fd3e0d3fa33eb23e00000000000000000000000000000000000000f40140ffeb7f34d13684af421f"
+    mk2 = "fe0800007e0040062c3b823b3a3a633a29001000000000fefe0000000000000000e0fff40140ffeb7f1f10ea7300a13e" + "00" * 16
+    msg = parse(DBCS[0], 0xFC, born, bus=0)
+    self.assertEqual(msg["MEB_Geschw_03_Raw"], 4315)
+    self.assertNotIn("MEB_Geschw_04_Raw", msg)
+    self.assertNotIn("MEB_Geschw_05_Raw", msg)
+    msg = parse(DBCS[1], 0xFC, mk2, bus=0)
+    self.assertEqual((msg["MEB_Geschw_03_Raw"], msg["MEB_Geschw_04_Raw"], msg["MEB_Geschw_05_Raw"]), (4008, 4103, 4008))
+
   def test_eml_steering_raw(self):
     for name in DBCS:
       with self.subTest(dbc=name):

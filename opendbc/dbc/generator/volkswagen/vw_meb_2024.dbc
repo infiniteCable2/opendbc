@@ -80,6 +80,12 @@ BO_ 768 ACC_19: 48 XXX
  SG_ Zeitluecke_4 : 364|9@1+ (0.135,0) [0|70] "Unit_Meter" XXX
  SG_ Zeitluecke_5 : 374|9@1+ (0.135,0) [0|70] "Unit_Meter" XXX
 
+BO_ 246 MEB_Antrieb_01: 48 XXX
+ SG_ MEB_Antrieb_01_Raw : 28|13@1+ (1,0) [0|8191] "" XXX
+ SG_ MEB_Antrieb_02_Raw : 41|13@1+ (1,0) [0|8191] "" XXX
+ SG_ MEB_Antrieb_03_Raw : 54|13@1+ (1,0) [0|8191] "" XXX
+ SG_ MEB_Antrieb_04_Raw : 67|13@1+ (1,0) [0|8191] "" XXX
+
 BO_ 252 ESC_51: 64 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
  SG_ COUNTER : 8|4@1+ (1,0) [0|15] "" XXX
@@ -101,7 +107,9 @@ BO_ 252 ESC_51: 64 XXX
  SG_ Steering_Wheel_CW : 184|8@1+ (1.67,0) [0|255] "" XXX
  SG_ Steering_Wheel_CCW : 192|8@1+ (1.67,0) [0|255] "" XXX
  SG_ ESC_v_Signal : 328|13@1+ (0.052,-107.016) [0|63] "" XXX
- SG_ NEW_SIGNAL_4 : 342|13@1+ (1,0) [0|3] "" XXX
+ SG_ MEB_Geschw_03_Raw : 342|13@1+ (1,0) [0|8191] "" XXX
+ SG_ MEB_Geschw_04_Raw : 356|13@1+ (1,0) [0|8191] "" XXX
+ SG_ MEB_Geschw_05_Raw : 370|13@1+ (1,0) [0|8191] "" XXX
 
 BO_ 267 Motor_51: 48 XXX
  SG_ CHECKSUM : 0|8@1+ (1,0) [0|255] "" XXX
@@ -180,6 +188,13 @@ BO_ 619 TA_01: 8 XXX
  SG_ Speed_Mode_Status : 32|3@1+ (1,0) [0|7] "" XXX
  SG_ Lane_Unsure : 37|2@1+ (1,0) [0|3] "" XXX
 
+CM_ SG_ 246 MEB_Antrieb_01_Raw "Drive load proxy near 4093 at rest. Close to MEB_Antrieb_03_Raw except during transients.";
+CM_ SG_ 246 MEB_Antrieb_02_Raw "Drive load proxy near 4093 at rest. Can differ from both adjacent fields. Request vs feedback not verified.";
+CM_ SG_ 246 MEB_Antrieb_03_Raw "Tracks MEB_HVEM_01 Engine_Power with a vehicle-dependent ratio around code 4093. Units unverified.";
+CM_ SG_ 246 MEB_Antrieb_04_Raw "On ID.4 MK2 this code minus 4093 tracks the difference between fields 02 and 03. Source unverified.";
+CM_ SG_ 252 MEB_Geschw_03_Raw "Former NEW_SIGNAL_4. Tracks ESP_21 speed with a nonzero offset. Physical scale provisional.";
+CM_ SG_ 252 MEB_Geschw_04_Raw "ID.4 MK2 speed proxy close to ESC_v_Signal raw counts. Not observed varying on pre-2024 cars.";
+CM_ SG_ 252 MEB_Geschw_05_Raw "ID.4 MK2 speed proxy close to MEB_Geschw_03_Raw. Not observed varying on pre-2024 cars.";
 CM_ BO_ 317 "Lenkungssteuergerät";
 CM_ SG_ 317 Status_16_LSB_Raw "Add twice LatCon_HCA_Accept to obtain the three-bit code. It can differ from LatCon_HCA_Status.";
 CM_ SG_ 317 Curvature "Magnitude with separate sign. Smallest observed codes 0, 3, 6, 10, 13, 18. The relationship to yaw rate divided by speed varies with speed.";
